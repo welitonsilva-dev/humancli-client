@@ -6,19 +6,19 @@
 !define REG_KEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\humancli"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "dist\humancli-${APP_VERSION}-windows-amd64-installer.exe"
+OutFile "dist/humancli-${APP_VERSION}-windows-amd64-installer.exe"
 InstallDir "$PROGRAMFILES64\humancli"
 InstallDirRegKey HKLM "Software\humancli" "InstallDir"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE    "Bem-vindo ao humancli"
-!define MUI_WELCOMEPAGE_TEXT     "Este assistente irá instalar o humancli ${APP_VERSION}.$\n$\nO humancli permite executar comandos em linguagem natural direto do terminal.$\n$\nClique em Próximo para continuar."
-!define MUI_FINISHPAGE_TITLE     "humancli instalado!"
-!define MUI_FINISHPAGE_TEXT      "Instalação concluída.$\n$\nAbra um novo terminal (CMD ou PowerShell) e execute:$\n$\n    humancli init"
+!define MUI_WELCOMEPAGE_TITLE   "Bem-vindo ao humancli"
+!define MUI_WELCOMEPAGE_TEXT    "Este assistente irá instalar o humancli ${APP_VERSION}.$\n$\nO humancli permite executar comandos em linguagem natural direto do terminal.$\n$\nClique em Próximo para continuar."
+!define MUI_FINISHPAGE_TITLE    "humancli instalado!"
+!define MUI_FINISHPAGE_TEXT     "Instalação concluída.$\n$\nAbra um novo terminal (CMD ou PowerShell) e execute:$\n$\n    humancli init"
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT  "Abrir terminal agora"
+!define MUI_FINISHPAGE_RUN_TEXT "Abrir terminal agora"
 !define MUI_FINISHPAGE_RUN_FUNCTION "LaunchTerminal"
 
 !insertmacro MUI_PAGE_WELCOME
@@ -33,8 +33,9 @@ SetCompressor /SOLID lzma
 
 Section "humancli"
     SetOutPath "$INSTDIR"
-    File "dist\humancli-windows-amd64.exe"
-    Rename "$INSTDIR\humancli-windows-amd64.exe" "$INSTDIR\humancli.exe"
+
+    ; copia e renomeia o binário
+    File "/oname=humancli.exe" "dist/humancli-windows-amd64.exe"
 
     ; adiciona ao PATH via registry
     ReadRegStr $0 HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "Path"
@@ -56,19 +57,13 @@ Section "humancli"
 SectionEnd
 
 Function LaunchTerminal
-    ExecShell "open" "cmd.exe" '/k "echo. & echo humancli instalado com sucesso! & echo. & humancli init"'
+    ExecShell "open" "cmd.exe" '/k "echo. & echo humancli instalado! & echo. & humancli init"'
 FunctionEnd
 
 Section "Uninstall"
     Delete "$INSTDIR\humancli.exe"
     Delete "$INSTDIR\uninstall.exe"
     RMDir  "$INSTDIR"
-
-    ; remove do PATH
-    ReadRegStr $0 HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "Path"
-    ${StrRep} $0 $0 ";$INSTDIR" ""
-    WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "Path" "$0"
-    SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
 
     DeleteRegKey HKLM "${REG_KEY}"
     DeleteRegKey HKLM "Software\humancli"
