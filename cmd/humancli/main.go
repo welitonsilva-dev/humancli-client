@@ -78,13 +78,7 @@ func cmdInit() {
 		os.Exit(1)
 	}
 
-	fmt.Println()
-	fmt.Println("Configuração salva em ~/.humancli/config.json")
-	fmt.Printf("Sessão iniciada: %s\n", sessionID)
-	fmt.Println()
-	fmt.Println("Pronto! Use:")
-	fmt.Println(`  humancli "cria a pasta projeto"`)
-	fmt.Println(`  humancli "lista os arquivos aqui"`)
+	printHelp()
 }
 
 // cmdNew inicia uma nova conversa zerando o session_id.
