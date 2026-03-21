@@ -50,8 +50,10 @@ jobs:
         run: |
           V=${{ steps.version.outputs.VERSION }}
           BINARY="$(pwd)/dist/humancli-windows-amd64.exe"
+          OUTFILE="$(pwd)/dist/humancli-${V}-windows-amd64-installer.exe"
           sed -i "s|0.1.0|${V}|g" installers/windows/installer.nsi
           sed -i "s|BINARY_PLACEHOLDER|${BINARY}|g" installers/windows/installer.nsi
+          sed -i "s|OUTFILE_PLACEHOLDER|${OUTFILE}|g" installers/windows/installer.nsi
           makensis installers/windows/installer.nsi
 
       - name: Criar Release no GitHub

@@ -6,7 +6,7 @@
 !define REG_KEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\humancli"
 
 Name "${APP_NAME} ${APP_VERSION}"
-OutFile "dist/humancli-${APP_VERSION}-windows-amd64-installer.exe"
+OutFile "OUTFILE_PLACEHOLDER"
 InstallDir "$PROGRAMFILES64\humancli"
 InstallDirRegKey HKLM "Software\humancli" "InstallDir"
 RequestExecutionLevel admin
