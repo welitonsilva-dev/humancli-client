@@ -1,0 +1,120 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build e Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+
+      - name: Extrair versão da tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+
+      # -------------------------------------------------------
+      # Compila para os três sistemas
+      # -------------------------------------------------------
+      - name: Build binários
+        run: |
+          mkdir -p dist
+          V=${{ steps.version.outputs.VERSION }}
+          FLAGS="-ldflags=-X main.version=${V}"
+
+          GOOS=linux   GOARCH=amd64 go build $FLAGS -o dist/humancli-linux-amd64       ./cmd/humancli
+          GOOS=linux   GOARCH=arm64 go build $FLAGS -o dist/humancli-linux-arm64       ./cmd/humancli
+          GOOS=darwin  GOARCH=amd64 go build $FLAGS -o dist/humancli-darwin-amd64      ./cmd/humancli
+          GOOS=darwin  GOARCH=arm64 go build $FLAGS -o dist/humancli-darwin-arm64      ./cmd/humancli
+          GOOS=windows GOARCH=amd64 go build $FLAGS -o dist/humancli-windows-amd64.exe ./cmd/humancli
+
+      # -------------------------------------------------------
+      # Empacota Linux e macOS em .tar.gz
+      # -------------------------------------------------------
+      - name: Empacotar tarballs
+        run: |
+          V=${{ steps.version.outputs.VERSION }}
+
+          for ARCH in amd64 arm64; do
+            tar -czf dist/humancli-linux-${ARCH}.tar.gz   -C dist humancli-linux-${ARCH}
+            tar -czf dist/humancli-darwin-${ARCH}.tar.gz  -C dist humancli-darwin-${ARCH}
+          done
+
+      # -------------------------------------------------------
+      # Instalador Windows via NSIS
+      # -------------------------------------------------------
+      - name: Instalar NSIS
+        run: sudo apt-get install -y nsis
+
+      - name: Baixar plugin EnvVarUpdate
+        run: |
+          curl -fsSL \
+            "https://nsis.sourceforge.io/mediawiki/images/a/ad/EnvVarUpdate.7z" \
+            -o /tmp/EnvVarUpdate.7z
+          7z x /tmp/EnvVarUpdate.7z -o/tmp/EnvVarUpdate
+          sudo cp /tmp/EnvVarUpdate/Include/EnvVarUpdate.nsh /usr/share/nsis/Include/
+          sudo cp /tmp/EnvVarUpdate/Contrib/EnvVarUpdate/EnvVarUpdate.dll \
+            /usr/share/nsis/Plugins/x86-ansi/
+
+      - name: Atualizar versão no .nsi
+        run: |
+          V=${{ steps.version.outputs.VERSION }}
+          sed -i "s/0.1.0/${V}/g" installers/windows/installer.nsi
+
+      - name: Gerar installer Windows .exe
+        run: makensis installers/windows/installer.nsi
+
+      # -------------------------------------------------------
+      # Publica a Release com todos os artefatos
+      # -------------------------------------------------------
+      - name: Criar Release no GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "humancli ${{ github.ref_name }}"
+          body: |
+            ## Como instalar
+
+            ### Windows
+            Baixe e execute o arquivo `.exe` abaixo. O instalador configura tudo automaticamente.
+            Após concluir, abra um **novo terminal** e execute `humancli init`.
+
+            ### macOS — Apple Silicon (M1/M2/M3)
+            ```bash
+            curl -fsSL https://github.com/weliton/humancli-client/releases/download/${{ github.ref_name }}/humancli-darwin-arm64.tar.gz | tar -xz
+            sudo mv humancli-darwin-arm64 /usr/local/bin/humancli
+            humancli init
+            ```
+
+            ### macOS — Intel
+            ```bash
+            curl -fsSL https://github.com/weliton/humancli-client/releases/download/${{ github.ref_name }}/humancli-darwin-amd64.tar.gz | tar -xz
+            sudo mv humancli-darwin-amd64 /usr/local/bin/humancli
+            humancli init
+            ```
+
+            ### Linux
+            ```bash
+            curl -fsSL https://raw.githubusercontent.com/weliton/humancli-client/main/installers/linux/install.sh | sh
+            humancli init
+            ```
+          files: |
+            dist/humancli-${{ steps.version.outputs.VERSION }}-windows-amd64-installer.exe
+            dist/humancli-linux-amd64.tar.gz
+            dist/humancli-linux-arm64.tar.gz
+            dist/humancli-darwin-amd64.tar.gz
+            dist/humancli-darwin-arm64.tar.gz
+          draft: false
+          prerelease: false
