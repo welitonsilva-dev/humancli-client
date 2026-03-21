@@ -36,6 +36,9 @@ jobs:
           GOOS=darwin  GOARCH=arm64 go build -ldflags "-X main.version=${V}" -o dist/humancli-darwin-arm64      ./cmd/humancli
           GOOS=windows GOARCH=amd64 go build -ldflags "-X main.version=${V}" -o dist/humancli-windows-amd64.exe ./cmd/humancli
 
+      - name: Confirmar binários gerados
+        run: ls -lh dist/
+
       - name: Empacotar tarballs
         run: |
           for ARCH in amd64 arm64; do
@@ -52,7 +55,10 @@ jobs:
           sed -i "s/0.1.0/${V}/g" installers/windows/installer.nsi
 
       - name: Gerar installer Windows .exe
-        run: makensis installers/windows/installer.nsi
+        working-directory: ${{ github.workspace }}
+        run: |
+          ls -lh dist/humancli-windows-amd64.exe
+          makensis installers/windows/installer.nsi
 
       - name: Criar Release no GitHub
         uses: softprops/action-gh-release@v2
