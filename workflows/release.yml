@@ -33,13 +33,12 @@ jobs:
         run: |
           mkdir -p dist
           V=${{ steps.version.outputs.VERSION }}
-          FLAGS="-ldflags=-X main.version=${V}"
 
-          GOOS=linux   GOARCH=amd64 go build $FLAGS -o dist/humancli-linux-amd64       ./cmd/humancli
-          GOOS=linux   GOARCH=arm64 go build $FLAGS -o dist/humancli-linux-arm64       ./cmd/humancli
-          GOOS=darwin  GOARCH=amd64 go build $FLAGS -o dist/humancli-darwin-amd64      ./cmd/humancli
-          GOOS=darwin  GOARCH=arm64 go build $FLAGS -o dist/humancli-darwin-arm64      ./cmd/humancli
-          GOOS=windows GOARCH=amd64 go build $FLAGS -o dist/humancli-windows-amd64.exe ./cmd/humancli
+          GOOS=linux   GOARCH=amd64 go build -ldflags "-X main.version=${V}" -o dist/humancli-linux-amd64       ./cmd/humancli
+          GOOS=linux   GOARCH=arm64 go build -ldflags "-X main.version=${V}" -o dist/humancli-linux-arm64       ./cmd/humancli
+          GOOS=darwin  GOARCH=amd64 go build -ldflags "-X main.version=${V}" -o dist/humancli-darwin-amd64      ./cmd/humancli
+          GOOS=darwin  GOARCH=arm64 go build -ldflags "-X main.version=${V}" -o dist/humancli-darwin-arm64      ./cmd/humancli
+          GOOS=windows GOARCH=amd64 go build -ldflags "-X main.version=${V}" -o dist/humancli-windows-amd64.exe ./cmd/humancli
 
       # -------------------------------------------------------
       # Empacota Linux e macOS em .tar.gz
