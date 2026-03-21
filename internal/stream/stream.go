@@ -94,3 +94,27 @@ func (c *Client) Send(message string, onEvent func(Event)) error {
 
 	return scanner.Err()
 }
+
+// Health verifica se o humancli-server está rodando e acessível.
+// Bate em GET /health e retorna true se o status for "ok".
+func (c *Client) Health() (bool, string, error) {
+	req, err := http.NewRequest(http.MethodGet, c.serverURL+"/health", nil)
+	if err != nil {
+		return false, "", fmt.Errorf("falha ao criar request: %w", err)
+	}
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return false, "", fmt.Errorf("servidor inacessível em %s", c.serverURL)
+	}
+	defer resp.Body.Close()
+
+	var result struct {
+		Status string `json:"status"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return false, "", fmt.Errorf("resposta inválida do servidor")
+	}
+
+	return result.Status == "ok", result.Status, nil
+}

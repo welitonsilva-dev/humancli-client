@@ -28,6 +28,8 @@ func main() {
 		cmdNew()
 	case "version", "--version", "-v":
 		fmt.Printf("humancli v%s\n", version)
+	case "health":
+		cmdHealth()
 	case "help", "--help", "-h":
 		printHelp()
 	default:
@@ -147,6 +149,32 @@ func cmdRun(message string) {
 	fmt.Println()
 }
 
+func cmdHealth() {
+	cfg, err := config.Load()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+
+	client := stream.New(cfg.ServerURL, cfg.APIKey, "")
+
+	ok, status, err := client.Health()
+	if err != nil {
+		fmt.Printf("  offline — %v\n", err)
+		fmt.Printf("  servidor: %s\n", cfg.ServerURL)
+		os.Exit(1)
+	}
+
+	if ok {
+		fmt.Printf("  online — %s\n", cfg.ServerURL)
+		fmt.Printf("  status: %s\n", status)
+	} else {
+		fmt.Printf("  degradado — status: %s\n", status)
+		fmt.Printf("  servidor: %s\n", cfg.ServerURL)
+		os.Exit(1)
+	}
+}
+
 func printHelp() {
 	fmt.Printf(`humancli v%s — agente de linguagem natural para o terminal
 
@@ -154,6 +182,7 @@ Uso:
   humancli init                  configura o servidor e API key
   humancli new                   inicia uma nova conversa
   humancli "sua mensagem"        envia um comando ao agente
+  humancli health                verifica se o servidor está online
   humancli version               exibe a versão
 
 Exemplos:
