@@ -1,0 +1,28 @@
+# binário local
+humancli.exe
+
+# releases compiladas localmente
+dist/
+
+# dependências Go
+vendor/
+
+# configuração local do desenvolvedor (não commitar chaves)
+.env
+*.env
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# logs
+*.log
