@@ -33,16 +33,12 @@ SetCompressor /SOLID lzma
 
 Section "humancli"
     SetOutPath "$INSTDIR"
+    File "/oname=humancli.exe" "BINARY_PLACEHOLDER"
 
-    ; copia e renomeia o binário
-    File "/oname=humancli.exe" "dist/humancli-windows-amd64.exe"
-
-    ; adiciona ao PATH via registry
     ReadRegStr $0 HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "Path"
     WriteRegExpandStr HKLM "SYSTEM\CurrentControlSet\Control\Session Manager\Environment" "Path" "$0;$INSTDIR"
     SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=5000
 
-    ; registra para Adicionar/Remover Programas
     WriteRegStr   HKLM "${REG_KEY}" "DisplayName"     "${APP_NAME}"
     WriteRegStr   HKLM "${REG_KEY}" "DisplayVersion"  "${APP_VERSION}"
     WriteRegStr   HKLM "${REG_KEY}" "Publisher"       "Weliton Silva"
@@ -64,7 +60,6 @@ Section "Uninstall"
     Delete "$INSTDIR\humancli.exe"
     Delete "$INSTDIR\uninstall.exe"
     RMDir  "$INSTDIR"
-
     DeleteRegKey HKLM "${REG_KEY}"
     DeleteRegKey HKLM "Software\humancli"
 SectionEnd

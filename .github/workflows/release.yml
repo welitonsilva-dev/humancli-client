@@ -36,9 +36,6 @@ jobs:
           GOOS=darwin  GOARCH=arm64 go build -ldflags "-X main.version=${V}" -o dist/humancli-darwin-arm64      ./cmd/humancli
           GOOS=windows GOARCH=amd64 go build -ldflags "-X main.version=${V}" -o dist/humancli-windows-amd64.exe ./cmd/humancli
 
-      - name: Confirmar binários gerados
-        run: ls -lh dist/
-
       - name: Empacotar tarballs
         run: |
           for ARCH in amd64 arm64; do
@@ -49,15 +46,12 @@ jobs:
       - name: Instalar NSIS
         run: sudo apt-get install -y nsis
 
-      - name: Atualizar versão no .nsi
+      - name: Preparar e gerar installer Windows
         run: |
           V=${{ steps.version.outputs.VERSION }}
-          sed -i "s/0.1.0/${V}/g" installers/windows/installer.nsi
-
-      - name: Gerar installer Windows .exe
-        working-directory: ${{ github.workspace }}
-        run: |
-          ls -lh dist/humancli-windows-amd64.exe
+          BINARY="$(pwd)/dist/humancli-windows-amd64.exe"
+          sed -i "s|0.1.0|${V}|g" installers/windows/installer.nsi
+          sed -i "s|BINARY_PLACEHOLDER|${BINARY}|g" installers/windows/installer.nsi
           makensis installers/windows/installer.nsi
 
       - name: Criar Release no GitHub
