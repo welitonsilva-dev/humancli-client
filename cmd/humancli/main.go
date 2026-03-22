@@ -77,7 +77,9 @@ func cmdInit() {
 		fmt.Fprintf(os.Stderr, "Erro ao salvar config: %v\n", err)
 		os.Exit(1)
 	}
-
+	fmt.Println()
+	fmt.Println("Configuração salva com sucesso!")
+	fmt.Println()
 	printHelp()
 }
 
